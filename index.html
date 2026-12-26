@@ -73,7 +73,7 @@
     document.getElementById('make-key').onclick = () => { codeBox.textContent = makeKey(); };
     document.getElementById('copy-key').onclick = async () => {
       const value = codeBox.textContent;
-      if (!value.startsWith('XKEY-') || value === 'XKEY--------') return;
+      if (!/^XKEY-[A-Z2-9]{8}$/.test(value)) return;
       try { await navigator.clipboard.writeText(value); codeBox.textContent = 'Copied'; setTimeout(() => { if (codeBox.textContent === 'Copied') codeBox.textContent = value; }, 900); }
       catch { alert('Could not copy'); }
     };
