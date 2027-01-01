@@ -69,12 +69,6 @@
       localStorage.setItem('xkey-times', JSON.stringify(list));
       return list;
     }
-    function makeKey() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let body = '';
-      for (let i = 0; i < 8; i++) body += chars[Math.floor(Math.random() * chars.length)];
-      return 'XKEY-' + body;
-    }
     function playGame(box, label, onDone) {
       let round = 0;
       function draw() {
@@ -98,19 +92,41 @@
     document.getElementById('key-btn').onclick = () => show('keys');
     document.getElementById('back-verify').onclick = () => show('home');
     document.getElementById('back-key').onclick = () => show('home');
-    makeBtn.onclick = () => {
+    const KEY_API = 'https://mdc-hub-keys.musayt266.workers.dev';
+    makeBtn.onclick = async () => {
       const used = recentKeys();
       if (used.length >= 2) {
         keyText.textContent = 'Daily limit reached. Try again tomorrow.';
         keyText.className = 'bad';
+        makeBtn.disabled = true;
         return;
       }
-      const key = makeKey();
-      used.push(Date.now());
-      localStorage.setItem('xkey-times', JSON.stringify(used));
-      codeBox.textContent = key;
-      keyText.textContent = (2 - used.length) + ' key left today.';
-      if (used.length >= 2) makeBtn.disabled = true;
+      makeBtn.disabled = true;
+      keyText.className = '';
+      keyText.textContent = 'Making key...';
+      try {
+        const res = await fetch(KEY_API + '/api/xkeys/issue', { method: 'POST' });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || !data.key) {
+          if (res.status === 429) {
+            keyText.textContent = 'Daily limit reached. Try again tomorrow.';
+            keyText.className = 'bad';
+            localStorage.setItem('xkey-times', JSON.stringify([Date.now(), Date.now()]));
+            return;
+          }
+          throw new Error('bad response');
+        }
+        used.push(Date.now());
+        localStorage.setItem('xkey-times', JSON.stringify(used));
+        codeBox.textContent = data.key;
+        keyText.className = '';
+        keyText.textContent = data.left + ' key left today.';
+        makeBtn.disabled = data.left <= 0;
+      } catch (err) {
+        keyText.textContent = 'Could not make a key. Check your connection and try again.';
+        keyText.className = 'bad';
+        makeBtn.disabled = false;
+      }
     };
     document.getElementById('copy-key').onclick = async () => {
       const value = codeBox.textContent;
