@@ -19,7 +19,7 @@
     .tiles button { margin: 0; background: #222; color: #fff; }
     .hidden { display: none; }
     .dots { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-    .dot { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: 0; animation: blink 2.4s ease-in-out infinite; }
+    .dot { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: 0; animation: blink 2.8s ease-in-out infinite; transition: left 3.6s ease-in-out, top 3.6s ease-in-out; }
     .card { position: relative; z-index: 1; }
     @keyframes blink { 0%, 100% { opacity: 0; } 50% { opacity: .9; } }
   </style>
@@ -64,7 +64,7 @@
       });
     }
     placeDots();
-    setInterval(placeDots, 2400);
+    setInterval(placeDots, 3600);
     const home = document.getElementById('home');
     const verify = document.getElementById('verify');
     const keys = document.getElementById('keys');
