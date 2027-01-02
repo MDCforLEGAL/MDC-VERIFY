@@ -18,9 +18,14 @@
     .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
     .tiles button { margin: 0; background: #222; color: #fff; }
     .hidden { display: none; }
+    .dots { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .dot { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: 0; animation: blink 2.4s ease-in-out infinite; }
+    .card { position: relative; z-index: 1; }
+    @keyframes blink { 0%, 100% { opacity: 0; } 50% { opacity: .9; } }
   </style>
 </head>
 <body>
+  <div class="dots" id="dots"></div>
   <main class="card">
     <h1>X Verify System</h1>
     <div id="home">
@@ -44,6 +49,22 @@
     </div>
   </main>
   <script>
+    const dots = document.getElementById('dots');
+    for (let i = 0; i < 28; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dots.appendChild(dot);
+    }
+    function placeDots() {
+      dots.querySelectorAll('.dot').forEach(dot => {
+        dot.style.left = Math.random() * 100 + '%';
+        dot.style.top = Math.random() * 100 + '%';
+        dot.style.animationDelay = (Math.random() * 2.4) + 's';
+        dot.style.width = dot.style.height = (4 + Math.random() * 5) + 'px';
+      });
+    }
+    placeDots();
+    setInterval(placeDots, 2400);
     const home = document.getElementById('home');
     const verify = document.getElementById('verify');
     const keys = document.getElementById('keys');
